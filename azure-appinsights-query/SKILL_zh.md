@@ -1,6 +1,6 @@
 ---
 name: azure-appinsights-query
-description: 通过主机 server237 上已有认证的 Azure CLI，为 UAT、RC 或 Prod 执行有界、只读的 Azure Application Insights KQL 查询。适用于目标环境与订阅已知的终端日志排查；不用于 Dev 日志或 Azure 资源变更。
+description: 通过主机 server237 上已有认证的 Azure CLI，为 UAT、RC 或 Prod 执行有界、只读的 Azure Application Insights KQL 查询。适用于目标环境已知的终端日志排查；不用于 Dev 日志或 Azure 资源变更。
 ---
 
 # Azure Application Insights 查询
@@ -9,7 +9,7 @@ description: 通过主机 server237 上已有认证的 Azure CLI，为 UAT、RC 
 
 ## 必要范围
 
-查询前取得环境、预期 Azure 订阅 ID 或名称、本地时间范围和排查问题。辅助脚本强制使用以下经审核的环境映射，并验证实时资源身份：
+查询前取得环境、本地时间范围和排查问题。默认通过 `az account show` 读取 server237 上 Azure CLI 当前的默认订阅，不要要求用户选择或确认订阅。仅当用户明确指定订阅时传入 `--subscription`；默认上下文无法解析或订阅未启用时，报告错误并询问缺失的信息。辅助脚本强制使用以下经审核的环境映射，并验证实时资源身份：
 
 | 环境 | 资源组 | Application Insights 资源 |
 |---|---|---|
@@ -17,7 +17,7 @@ description: 通过主机 server237 上已有认证的 Azure CLI，为 UAT、RC 
 | RC | `frch-rg-uat` | `frch-appinsights-rc` |
 | Prod | `frch-rg-prod` | `frch-appinsights-prod` |
 
-该表是当前安装的默认配置，不能证明资源实际存在。脚本会将每个 Azure CLI 命令绑定到指定订阅，并在资源身份不一致时停止；它不会修改活动订阅。
+该表是当前安装的默认配置，不能证明资源实际存在。脚本解析默认订阅或用户明确指定的订阅后，会将后续资源和查询命令绑定到该订阅 ID，并在资源身份不一致时停止；它不会修改活动订阅。
 
 ## 查询流程
 
@@ -28,7 +28,6 @@ description: 通过主机 server237 上已有认证的 Azure CLI，为 UAT、RC 
    ```bash
    python3 scripts/query_appinsights_via_237.py \
      --environment prod \
-     --subscription '<预期订阅 ID 或名称>' \
      --start-time '<UTC ISO-8601 起始时间>' \
      --end-time '<UTC ISO-8601 结束时间>' \
      --max-rows 100 \

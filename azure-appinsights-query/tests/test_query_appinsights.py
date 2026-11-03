@@ -110,7 +110,7 @@ class CommandConstructionTests(unittest.TestCase):
 
 
 class RemoteProtocolTests(unittest.TestCase):
-    def run_remote(self, mode="workspace", authentication_error=False):
+    def run_remote(self, mode="workspace", authentication_error=False, subscription="sub-id"):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         fake_az = Path(directory.name) / "az"
@@ -121,7 +121,7 @@ import os
 import sys
 
 args = sys.argv[1:]
-if "--subscription" not in args:
+if args[:2] != ["account", "show"] and ("--subscription" not in args or args[args.index("--subscription") + 1] != "sub-id"):
     print("missing subscription", file=sys.stderr)
     raise SystemExit(2)
 if os.environ.get("FAKE_AUTH_ERROR") == "1":
@@ -149,7 +149,7 @@ print(json.dumps(value))
         fake_az.chmod(0o700)
         config = {
             "environment": "prod",
-            "subscription": "sub-id",
+            "subscription": subscription,
             "resource_group": "frch-rg-prod",
             "app": "frch-appinsights-prod",
             "start_time": "2026-08-27T16:00:00Z",
@@ -175,7 +175,7 @@ print(json.dumps(value))
 
     def test_all_remote_azure_operations_bind_subscription(self):
         source = MODULE.REMOTE_SCRIPT
-        self.assertIn('"account", "show", "--subscription"', source)
+        self.assertIn('account_args.extend(["--subscription", config["subscription"]])', source)
         self.assertGreaterEqual(source.count('"--subscription", subscription_id'), 4)
         self.assertNotIn('run_az(["login"', source)
         self.assertIn('AZURE_EXTENSION_USE_DYNAMIC_INSTALL"] = "no"', source)
@@ -196,6 +196,22 @@ print(json.dumps(value))
         self.assertEqual(envelope["mode"], "workspace")
         self.assertEqual(envelope["subscription"]["id"], "sub-id")
         self.assertEqual(envelope["row_count"], 1)
+
+    def test_default_subscription_is_resolved_and_query_is_bound(self):
+        result = self.run_remote(subscription=None)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        envelope = json.loads(result.stdout)
+        self.assertTrue(envelope["ok"])
+        self.assertIsNone(envelope["subscription"]["requested"])
+        self.assertEqual(envelope["subscription"]["id"], "sub-id")
+
+    def test_subscription_argument_is_optional(self):
+        args = MODULE.build_parser().parse_args([
+            "--environment", "prod", "--query-file", "query.kql",
+            "--start-time", "2026-08-27T16:00:00Z",
+            "--end-time", "2026-08-28T16:00:00Z",
+        ])
+        self.assertIsNone(args.subscription)
 
     def test_classic_route_returns_structured_result(self):
         result = self.run_remote("classic")

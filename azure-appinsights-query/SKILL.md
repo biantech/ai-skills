@@ -1,6 +1,6 @@
 ---
 name: azure-appinsights-query
-description: Run bounded, read-only Azure Application Insights KQL queries for UAT, RC, or Prod through the authenticated Azure CLI session on server237. Use for terminal-based log investigation when the target environment and subscription are known; do not use for Dev logs or Azure resource changes.
+description: Run bounded, read-only Azure Application Insights KQL queries for UAT, RC, or Prod through the authenticated Azure CLI session on server237. Use for terminal-based log investigation when the target environment is known; do not use for Dev logs or Azure resource changes.
 ---
 
 # Azure Application Insights query
@@ -9,7 +9,7 @@ Query UAT, RC, and Prod logs through the existing Azure CLI session on SSH host 
 
 ## Required scope
 
-Obtain the environment, expected Azure subscription ID or name, local time range, and investigation question before querying. The helper enforces this reviewed environment mapping and verifies the live resource identity:
+Obtain the environment, local time range, and investigation question before querying. By default, use the active/default Azure CLI subscription on server237, resolved with `az account show`; do not ask the user to choose or confirm a subscription. If the user explicitly specifies a subscription, pass it with `--subscription`. If the default context cannot be resolved or is disabled, report the error and ask for the missing context. The helper enforces this reviewed environment mapping and verifies the live resource identity:
 
 | Environment | Resource group | Application Insights resource |
 |---|---|---|
@@ -17,7 +17,7 @@ Obtain the environment, expected Azure subscription ID or name, local time range
 | RC | `frch-rg-uat` | `frch-appinsights-rc` |
 | Prod | `frch-rg-prod` | `frch-appinsights-prod` |
 
-Treat the table as installation defaults, not evidence that the resource exists. The script binds every Azure CLI call to the requested subscription and stops on any identity mismatch. It never changes the active subscription.
+Treat the table as installation defaults, not evidence that the resource exists. After resolving the default or explicitly requested subscription, the script binds every resource and query Azure CLI call to that subscription ID and stops on any identity mismatch. It never changes the active subscription.
 
 ## Query workflow
 
@@ -28,7 +28,6 @@ Treat the table as installation defaults, not evidence that the resource exists.
    ```bash
    python3 scripts/query_appinsights_via_237.py \
      --environment prod \
-     --subscription '<expected-subscription-id-or-name>' \
      --start-time '<start-utc-iso8601>' \
      --end-time '<end-utc-iso8601>' \
      --max-rows 100 \

@@ -103,14 +103,15 @@ envelope = {
 }
 
 try:
-    subscription = run_az([
-        "account", "show", "--subscription", config["subscription"], "-o", "json"
-    ])
+    account_args = ["account", "show"]
+    if config["subscription"]:
+        account_args.extend(["--subscription", config["subscription"]])
+    subscription = run_az(account_args + ["-o", "json"])
     if subscription.get("state") != "Enabled":
-        raise AzureCommandError([], 1, "Requested subscription is not enabled")
+        raise AzureCommandError([], 1, "Resolved subscription is not enabled")
     subscription_id = subscription.get("id", "")
     if not subscription_id:
-        raise AzureCommandError([], 1, "Requested subscription has no resource ID")
+        raise AzureCommandError([], 1, "Resolved subscription has no resource ID")
     envelope["subscription"] = {
         "requested": config["subscription"],
         "id": subscription_id,
@@ -259,7 +260,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run a bounded, read-only Application Insights query through server237."
     )
     parser.add_argument("--environment", choices=sorted(ENVIRONMENTS), required=True)
-    parser.add_argument("--subscription", required=True, help="Expected Azure subscription ID or name")
+    parser.add_argument("--subscription", help="Azure subscription ID or name; defaults to the active subscription on server237")
     parser.add_argument("--query-file", required=True, help="UTF-8 KQL file; inline KQL is not accepted")
     parser.add_argument("--start-time", required=True, type=utc_timestamp)
     parser.add_argument("--end-time", required=True, type=utc_timestamp)
