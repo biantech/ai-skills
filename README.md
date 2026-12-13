@@ -35,6 +35,7 @@ A curated collection of reusable skills for coding agents. Each skill lives in i
 | [planning-with-files](planning-with-files/) | Maintain durable Markdown plans and progress files for multi-step work. |
 | [find-skills](find-skills/) | Help users discover and install skills matching a requested capability. |
 | [graphify](graphify/) | Build, query, inspect, and export a local knowledge graph from source material. |
+| [resolve-merge-conflicts](resolve-merge-conflicts/) | Resolve Git merge, rebase, cherry-pick, and stash pop conflicts using unresolved paths, conflict hunks, and compact diffs. |
 | [playwright](playwright/) | Automate a real browser from the terminal with `playwright-cli`. |
 
 ### Content and visual creation
@@ -46,6 +47,20 @@ A curated collection of reusable skills for coding agents. Each skill lives in i
 | [professional-svg-diagram](professional-svg-diagram/) | Create polished, editable SVG diagrams for architecture, roadmaps, and executive reports. |
 | [hatch-pet](hatch-pet/) | Create, repair, validate, and package animated Codex-compatible pets and spritesheets. |
 | [caveman](caveman/) | Switch to an intentionally terse communication style with configurable intensity. |
+
+## Recommended external design skills
+
+Install these optional third-party skills from their upstream repositories. For user-wide Codex access, place the complete skill directory, including its `SKILL.md` and supporting files, under `~/.agents/skills/`. Open a new session to invoke an installed skill by its name.
+
+| Primary use | Repository | What to use it for | Installation or usage |
+| --- | --- | --- | --- |
+| Design guidance and references | [ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Search design guidance, palettes, typography, accessibility rules, and stack-specific UI patterns. | Install `.claude/skills/ui-ux-pro-max` and invoke `$ui-ux-pro-max`. |
+| Design guidance and references | `$awesome-design` ([upstream](https://github.com/VoltAgent/awesome-design-md)) | Consult design-system references for typography, color, spacing, and component patterns. | The upstream repository provides a reference library. Copy a selected `design-md/<slug>/DESIGN.md` into your project and ask the agent to use it. |
+| Website design and implementation | [taste-skill](https://github.com/Leonxlnx/taste-skill) | Build and refine websites with art direction, visual references, and browser-based review. | Install `skills/taste-skill` and invoke `$design-taste-frontend`. |
+| Website design and implementation | [hallmark](https://github.com/Nutlope/hallmark) | Design new landing pages and web interfaces with coordinated typography, layout, and color. | Install `skills/hallmark` and invoke `$hallmark`. |
+| UI review and refinement | [impeccable](https://github.com/pbakaus/impeccable) | Critique and refine frontend layouts, typography, motion, accessibility, and responsive behavior. | Install `.agents/skills/impeccable` and invoke `$impeccable`. |
+| Diagrams and prototypes | [diagram-design](https://github.com/cathrynlavery/diagram-design) | Create architecture, process, sequence, and data diagrams with HTML and SVG output. | Install `skills/diagram-design` and invoke `$diagram-design`. |
+| Diagrams and prototypes | [huashu-design](https://github.com/alchaincyf/huashu-design) | Create high-fidelity HTML prototypes, slides, infographics, and animations. | Install the repository's root skill with its `references/`, `assets/`, `scripts/`, and `demos/` directories and invoke `$huashu-design`. |
 
 ## Usage
 
